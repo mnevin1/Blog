@@ -24,6 +24,12 @@ public class DataContext : DbContext
                 .AddJsonFile($"appsettings.json");
 
         var config = configuration.Build();
-        optionsBuilder.UseSqlServer(@config["Blogs:ConnectionString"]);
+        optionsBuilder.UseSqlServer(@config["Blogs:ConnectionString"], options =>
+        {
+            options.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+        });
     }
 }
